@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friendly Typing Practice</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --text-muted: #a0aec0;
+            --text-correct: #38a169;
+            --text-current: #3182ce;
+            --box-bg: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        #container {
+            background: var(--box-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: center;
+            max-width: 80%;
+        }
+        #display-text {
+            font-size: 48px;
+            letter-spacing: 5px;
+            margin-bottom: 30px;
+            color: var(--text-muted);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .correct { color: var(--text-correct); }
+        .current { 
+            color: var(--text-current); 
+            border-bottom: 4px solid var(--text-current);
+        }
+        .instruction {
+            font-size: 18px;
+            color: #718096;
+            margin-top: 20px;
+        }
+        #success-msg {
+            display: none;
+            color: #38a169;
+            font-weight: bold;
+            font-size: 24px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <div id="display-text"></div>
+    <div id="success-msg">Great job! Press Space to try a new word.</div>
+    <div class="instruction">Type the letters you see above. No rush!</div>
+</div>
+
+<script>
+    const words = ["CAT", "SUN", "FISH", "JUMP", "BLUE", "HAPPY", "KIND", "APPLE", "FRIEND", "SMILE"];
+    let currentWord = "";
+    let currentIndex = 0;
+
+    const displayElement = document.getElementById('display-text');
+    const successMsg = document.getElementById('success-msg');
+
+    function nextWord() {
+        successMsg.style.display = 'none';
+        currentWord = words[Math.floor(Math.random() * words.length)];
+        currentIndex = 0;
+        renderWord();
+    }
+
+    function renderWord() {
+        let html = "";
+        for (let i = 0; i < currentWord.length; i++) {
+            if (i < currentIndex) {
+                html += `<span class="correct">${currentWord[i]}</span>`;
+            } else if (i === currentIndex) {
+                html += `<span class="current">${currentWord[i]}</span>`;
+            } else {
+                html += `<span>${currentWord[i]}</span>`;
+            }
+        }
+        displayElement.innerHTML = html;
+    }
+
+    window.addEventListener('keydown', (e) => {
+        const key = e.key.toUpperCase();
+        
+        // If word is finished, press space to reset
+        if (currentIndex === currentWord.length) {
+            if (e.code === "Space") nextWord();
+            return;
+        }
+
+        if (key === currentWord[currentIndex]) {
+            currentIndex++;
+            renderWord();
+            
+            if (currentIndex === currentWord.length) {
+                successMsg.style.display = 'block';
+            }
+        }
+    });
+
+    // Start the first word
+    nextWord();
+</script>
+
+</body>
+</html>
